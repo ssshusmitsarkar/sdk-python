@@ -5,7 +5,9 @@ from uuid import UUID
 
 from ... import _transport
 from ..client import AuthenticatedClient
+from ..models.active_security_policy import ActiveSecurityPolicy
 from ..models.agent_identities import AgentIdentities
+from ..models.agent_vendor_connection_page import AgentVendorConnectionPage
 from ..models.approved_verification_type_0 import ApprovedVerificationType0
 from ..models.approved_verification_type_1 import ApprovedVerificationType1
 from ..models.approved_verification_type_2 import ApprovedVerificationType2
@@ -14,6 +16,10 @@ from ..models.audit_cadence_create import AuditCadenceCreate
 from ..models.audit_cadence_deleted import AuditCadenceDeleted
 from ..models.audit_cadence_mutation_view import AuditCadenceMutationView
 from ..models.automatic_fix_rule_page import AutomaticFixRulePage
+from ..models.aws_connection_rename import AwsConnectionRename
+from ..models.aws_connection_rename_receipt import AwsConnectionRenameReceipt
+from ..models.azure_monitor_intake_page import AzureMonitorIntakePage
+from ..models.cloud_monitoring_intake_page import CloudMonitoringIntakePage
 from ..models.commit_deploy_verifications import CommitDeployVerifications
 from ..models.configuration import Configuration
 from ..models.configuration_apply_receipt import ConfigurationApplyReceipt
@@ -70,6 +76,7 @@ from ..models.personal_notifications_update import PersonalNotificationsUpdate
 from ..models.personal_subscription import PersonalSubscription
 from ..models.personal_subscription_page import PersonalSubscriptionPage
 from ..models.personal_subscription_update import PersonalSubscriptionUpdate
+from ..models.postgres_catalog_binding_page import PostgresCatalogBindingPage
 from ..models.propose_change import ProposeChange
 from ..models.recheck_list import RecheckList
 from ..models.recheck_request import RecheckRequest
@@ -100,6 +107,9 @@ from .default import delete_audit_cadence as operation_delete_audit_cadence
 from .default import describe_configuration_operation as operation_describe_configuration_operation
 from .default import disconnect_connection as operation_disconnect_connection
 from .default import find_repository_reviews as operation_find_repository_reviews
+from .default import (
+    get_active_security_policy_revision as operation_get_active_security_policy_revision,
+)
 from .default import get_commit_deploy_verifications as operation_get_commit_deploy_verifications
 from .default import get_config as operation_get_config
 from .default import get_configuration_approval as operation_get_configuration_approval
@@ -118,7 +128,10 @@ from .default import get_repo_config_by_name as operation_get_repo_config_by_nam
 from .default import get_review_rules_applied as operation_get_review_rules_applied
 from .default import get_scan_ticket_authorization as operation_get_scan_ticket_authorization
 from .default import list_agent_identities as operation_list_agent_identities
+from .default import list_agent_vendor_connections as operation_list_agent_vendor_connections
 from .default import list_automatic_fix_rules as operation_list_automatic_fix_rules
+from .default import list_azure_monitor_intakes as operation_list_azure_monitor_intakes
+from .default import list_cloud_monitoring_intakes as operation_list_cloud_monitoring_intakes
 from .default import list_configuration_operations as operation_list_configuration_operations
 from .default import list_customer_mcp_servers as operation_list_customer_mcp_servers
 from .default import list_enterprise_organizations as operation_list_enterprise_organizations
@@ -134,6 +147,7 @@ from .default import list_organization_connections as operation_list_organizatio
 from .default import list_organization_members as operation_list_organization_members
 from .default import list_organization_roles as operation_list_organization_roles
 from .default import list_organization_rules as operation_list_organization_rules
+from .default import list_postgres_catalog_bindings as operation_list_postgres_catalog_bindings
 from .default import list_rechecks as operation_list_rechecks
 from .default import list_repository_clusters as operation_list_repository_clusters
 from .default import (
@@ -157,6 +171,7 @@ from .default import read_enterprise_config as operation_read_enterprise_config
 from .default import read_enterprise_rule as operation_read_enterprise_rule
 from .default import read_organization_rule as operation_read_organization_rule
 from .default import read_organization_status as operation_read_organization_status
+from .default import rename_aws_connection as operation_rename_aws_connection
 from .default import replace_config as operation_replace_config
 from .default import replace_repo_config as operation_replace_repo_config
 from .default import (
@@ -272,6 +287,19 @@ class Operations:
             if not (response.status_code == 200):
                 raise _transport.invalid_response()
             return cast(FoundReviews, response.parsed)
+
+    def get_active_security_policy_revision(
+        self,
+        org_id: UUID,
+    ) -> ActiveSecurityPolicy:
+        with _transport.operation_errors():
+            response = operation_get_active_security_policy_revision.sync_detailed(
+                client=self._api,
+                org_id=org_id,
+            )
+            if not (response.status_code == 200):
+                raise _transport.invalid_response()
+            return cast(ActiveSecurityPolicy, response.parsed)
 
     def get_commit_deploy_verifications(
         self,
@@ -552,6 +580,24 @@ class Operations:
                 raise _transport.invalid_response()
             return cast(AgentIdentities, response.parsed)
 
+    def list_agent_vendor_connections(
+        self,
+        org_id: UUID,
+        *,
+        cursor: None | str | Unset = UNSET,
+        limit: int | None | Unset = UNSET,
+    ) -> AgentVendorConnectionPage:
+        with _transport.operation_errors():
+            response = operation_list_agent_vendor_connections.sync_detailed(
+                client=self._api,
+                org_id=org_id,
+                cursor=cursor,
+                limit=limit,
+            )
+            if not (response.status_code == 200):
+                raise _transport.invalid_response()
+            return cast(AgentVendorConnectionPage, response.parsed)
+
     def list_automatic_fix_rules(
         self,
         org_id: UUID,
@@ -569,6 +615,46 @@ class Operations:
             if not (response.status_code == 200):
                 raise _transport.invalid_response()
             return cast(AutomaticFixRulePage, response.parsed)
+
+    def list_azure_monitor_intakes(
+        self,
+        org_id: UUID,
+        connection_id: UUID,
+        *,
+        cursor: None | str | Unset = UNSET,
+        limit: int | None | Unset = UNSET,
+    ) -> AzureMonitorIntakePage:
+        with _transport.operation_errors():
+            response = operation_list_azure_monitor_intakes.sync_detailed(
+                client=self._api,
+                org_id=org_id,
+                connection_id=connection_id,
+                cursor=cursor,
+                limit=limit,
+            )
+            if not (response.status_code == 200):
+                raise _transport.invalid_response()
+            return cast(AzureMonitorIntakePage, response.parsed)
+
+    def list_cloud_monitoring_intakes(
+        self,
+        org_id: UUID,
+        connection_id: UUID,
+        *,
+        cursor: None | str | Unset = UNSET,
+        limit: int | None | Unset = UNSET,
+    ) -> CloudMonitoringIntakePage:
+        with _transport.operation_errors():
+            response = operation_list_cloud_monitoring_intakes.sync_detailed(
+                client=self._api,
+                org_id=org_id,
+                connection_id=connection_id,
+                cursor=cursor,
+                limit=limit,
+            )
+            if not (response.status_code == 200):
+                raise _transport.invalid_response()
+            return cast(CloudMonitoringIntakePage, response.parsed)
 
     def list_configuration_operations(
         self,
@@ -812,6 +898,26 @@ class Operations:
             if not (response.status_code == 200):
                 raise _transport.invalid_response()
             return cast(OrganizationRulePage, response.parsed)
+
+    def list_postgres_catalog_bindings(
+        self,
+        org_id: UUID,
+        env_id: UUID,
+        *,
+        cursor: None | str | Unset = UNSET,
+        limit: int | None | Unset = UNSET,
+    ) -> PostgresCatalogBindingPage:
+        with _transport.operation_errors():
+            response = operation_list_postgres_catalog_bindings.sync_detailed(
+                client=self._api,
+                org_id=org_id,
+                env_id=env_id,
+                cursor=cursor,
+                limit=limit,
+            )
+            if not (response.status_code == 200):
+                raise _transport.invalid_response()
+            return cast(PostgresCatalogBindingPage, response.parsed)
 
     def list_rechecks(
         self,
@@ -1195,6 +1301,30 @@ class Operations:
                 raise _transport.invalid_response()
             return cast(OrganizationSetupStatus, response.parsed)
 
+    def rename_aws_connection(
+        self,
+        org_id: UUID,
+        connection_id: UUID,
+        *,
+        body: AwsConnectionRename,
+        if_match: str,
+        idempotency_key: UUID,
+    ) -> _transport.RevisionResponse[AwsConnectionRenameReceipt]:
+        with _transport.operation_errors():
+            response = operation_rename_aws_connection.sync_detailed(
+                client=self._api,
+                org_id=org_id,
+                connection_id=connection_id,
+                body=body,
+                if_match=if_match,
+                idempotency_key=idempotency_key,
+            )
+            if not (response.status_code == 200):
+                raise _transport.invalid_response()
+            return _transport.RevisionResponse(
+                cast(AwsConnectionRenameReceipt, response.parsed), response.headers.get("ETag")
+            )
+
     def replace_config(
         self,
         org_id: UUID,
@@ -1571,6 +1701,19 @@ class AsyncOperations:
                 raise _transport.invalid_response()
             return cast(FoundReviews, response.parsed)
 
+    async def get_active_security_policy_revision(
+        self,
+        org_id: UUID,
+    ) -> ActiveSecurityPolicy:
+        with _transport.operation_errors():
+            response = await operation_get_active_security_policy_revision.asyncio_detailed(
+                client=self._api,
+                org_id=org_id,
+            )
+            if not (response.status_code == 200):
+                raise _transport.invalid_response()
+            return cast(ActiveSecurityPolicy, response.parsed)
+
     async def get_commit_deploy_verifications(
         self,
         org_id: UUID,
@@ -1850,6 +1993,24 @@ class AsyncOperations:
                 raise _transport.invalid_response()
             return cast(AgentIdentities, response.parsed)
 
+    async def list_agent_vendor_connections(
+        self,
+        org_id: UUID,
+        *,
+        cursor: None | str | Unset = UNSET,
+        limit: int | None | Unset = UNSET,
+    ) -> AgentVendorConnectionPage:
+        with _transport.operation_errors():
+            response = await operation_list_agent_vendor_connections.asyncio_detailed(
+                client=self._api,
+                org_id=org_id,
+                cursor=cursor,
+                limit=limit,
+            )
+            if not (response.status_code == 200):
+                raise _transport.invalid_response()
+            return cast(AgentVendorConnectionPage, response.parsed)
+
     async def list_automatic_fix_rules(
         self,
         org_id: UUID,
@@ -1867,6 +2028,46 @@ class AsyncOperations:
             if not (response.status_code == 200):
                 raise _transport.invalid_response()
             return cast(AutomaticFixRulePage, response.parsed)
+
+    async def list_azure_monitor_intakes(
+        self,
+        org_id: UUID,
+        connection_id: UUID,
+        *,
+        cursor: None | str | Unset = UNSET,
+        limit: int | None | Unset = UNSET,
+    ) -> AzureMonitorIntakePage:
+        with _transport.operation_errors():
+            response = await operation_list_azure_monitor_intakes.asyncio_detailed(
+                client=self._api,
+                org_id=org_id,
+                connection_id=connection_id,
+                cursor=cursor,
+                limit=limit,
+            )
+            if not (response.status_code == 200):
+                raise _transport.invalid_response()
+            return cast(AzureMonitorIntakePage, response.parsed)
+
+    async def list_cloud_monitoring_intakes(
+        self,
+        org_id: UUID,
+        connection_id: UUID,
+        *,
+        cursor: None | str | Unset = UNSET,
+        limit: int | None | Unset = UNSET,
+    ) -> CloudMonitoringIntakePage:
+        with _transport.operation_errors():
+            response = await operation_list_cloud_monitoring_intakes.asyncio_detailed(
+                client=self._api,
+                org_id=org_id,
+                connection_id=connection_id,
+                cursor=cursor,
+                limit=limit,
+            )
+            if not (response.status_code == 200):
+                raise _transport.invalid_response()
+            return cast(CloudMonitoringIntakePage, response.parsed)
 
     async def list_configuration_operations(
         self,
@@ -2112,6 +2313,26 @@ class AsyncOperations:
             if not (response.status_code == 200):
                 raise _transport.invalid_response()
             return cast(OrganizationRulePage, response.parsed)
+
+    async def list_postgres_catalog_bindings(
+        self,
+        org_id: UUID,
+        env_id: UUID,
+        *,
+        cursor: None | str | Unset = UNSET,
+        limit: int | None | Unset = UNSET,
+    ) -> PostgresCatalogBindingPage:
+        with _transport.operation_errors():
+            response = await operation_list_postgres_catalog_bindings.asyncio_detailed(
+                client=self._api,
+                org_id=org_id,
+                env_id=env_id,
+                cursor=cursor,
+                limit=limit,
+            )
+            if not (response.status_code == 200):
+                raise _transport.invalid_response()
+            return cast(PostgresCatalogBindingPage, response.parsed)
 
     async def list_rechecks(
         self,
@@ -2494,6 +2715,30 @@ class AsyncOperations:
             if not (response.status_code == 200):
                 raise _transport.invalid_response()
             return cast(OrganizationSetupStatus, response.parsed)
+
+    async def rename_aws_connection(
+        self,
+        org_id: UUID,
+        connection_id: UUID,
+        *,
+        body: AwsConnectionRename,
+        if_match: str,
+        idempotency_key: UUID,
+    ) -> _transport.RevisionResponse[AwsConnectionRenameReceipt]:
+        with _transport.operation_errors():
+            response = await operation_rename_aws_connection.asyncio_detailed(
+                client=self._api,
+                org_id=org_id,
+                connection_id=connection_id,
+                body=body,
+                if_match=if_match,
+                idempotency_key=idempotency_key,
+            )
+            if not (response.status_code == 200):
+                raise _transport.invalid_response()
+            return _transport.RevisionResponse(
+                cast(AwsConnectionRenameReceipt, response.parsed), response.headers.get("ETag")
+            )
 
     async def replace_config(
         self,
